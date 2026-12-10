@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.Stitch" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/stitch_bg</item>
+        <item name="android:statusBarColor">@color/stitch_bg</item>
+        <item name="android:navigationBarColor">@color/stitch_bg</item>
+    </style>
+    <color name="stitch_bg">#0C0C0E</color>
+</resources>
