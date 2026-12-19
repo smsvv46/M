@@ -31,6 +31,12 @@ jobs:
           export AR_aarch64_linux_android="$BIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$BIN/aarch64-linux-android24-clang"
           cargo build --release --target aarch64-linux-android
+      - name: Add the login background video
+        run: |
+          V=$(find . -path ./node_modules -prune -o -name login-bg.mp4 -print | head -1)
+          if [ -z "$V" ]; then echo "::error::login-bg.mp4 is not in the repo. Upload it to m-app/assets/"; exit 1; fi
+          echo "Using $V ($(du -h "$V" | cut -f1))"
+          mkdir -p /tmp/b/m-app/assets && cp "$V" /tmp/b/m-app/assets/login-bg.mp4
       - name: Build the web app
         working-directory: /tmp/b/m-app
         env:
