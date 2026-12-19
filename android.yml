@@ -1,0 +1,45 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      pointer_url:
+        description: "Address file link (printed at the end of the Termux setup)"
+        required: true
+        type: string
+      bundle:
+        description: "Bundle file in the repo"
+        required: true
+        default: Stitch-deploy-v3.tar.gz
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the bundle
+        run: mkdir /tmp/b && tar -xzf "${{ inputs.bundle }}" -C /tmp/b
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build the APK
+        working-directory: /tmp/b/android
+        env:
+          POINTER_URL: ${{ inputs.pointer_url }}
+        run: gradle assembleRelease -PpointerUrl="$POINTER_URL" -PverCode=${{ github.run_number }} -PverName=1.${{ github.run_number }} --no-daemon
+      - name: Name the APK
+        run: cp /tmp/b/android/app/build/outputs/apk/release/*.apk Stitch.apk
+      - name: Publish the download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag --repo ${{ github.repository }} || true
+          gh release create latest Stitch.apk --repo ${{ github.repository }} --title "Stitch (latest)" --notes "Build ${{ github.run_number }}"
